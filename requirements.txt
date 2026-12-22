@@ -1,0 +1,9 @@
+flask
+gunicorn
+joblib
+numpy
+pandas
+scikit-learn
+streamlit
+qrcode
+pillow
