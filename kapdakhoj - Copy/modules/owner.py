@@ -5,6 +5,8 @@ import sqlite3
 import uuid
 from datetime import datetime
 from functools import wraps
+import cloudinary
+import cloudinary.uploader
 
 from flask import Blueprint, current_app, flash, jsonify, redirect, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -575,16 +577,28 @@ def _clean_title(filename):
     return (cleaned or "Clothing Article")[:80].title()
 
 
+
+
 def _save_photo(fs):
     if not fs or not fs.filename:
         return "", True
     if not _allowed_file(fs.filename):
         return "", False
-    ext = fs.filename.rsplit(".", 1)[1].lower()
-    fname = f"{uuid.uuid4().hex}.{ext}"
-    os.makedirs(config.UPLOAD_FOLDER, exist_ok=True)
-    fs.save(os.path.join(config.UPLOAD_FOLDER, fname))
-    return fname, True
+    try:
+        cloudinary.config(
+            cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
+            api_key=os.environ.get("CLOUDINARY_API_KEY"),
+            api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
+            secure=True,
+        )
+        result = cloudinary.uploader.upload(
+            fs,
+            folder="kapdakhoj",
+            transformation=[{"width": 1000, "crop": "limit", "quality": "auto"}],
+        )
+        return result["secure_url"], True
+    except Exception:
+        return "", False
 
 
 def _remove_photo(filename):
