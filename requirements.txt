@@ -8,3 +8,4 @@ streamlit
 qrcode
 pillow
 psycopg2
+cloudinary
