@@ -1,4 +1,3 @@
-import json
 import math
 import re
 import urllib.parse
@@ -516,7 +515,7 @@ ITEM_CARD_MACRO = """
 {% macro render_fk_card(it, show_shop=False) -%}
 <a class="fk-card" href="{{ it['item_url'] }}">
   <div class="fk-img-box">
-    {% if it['image_filename'] %}<img src="/uploads/{{ it['image_filename'] }}" alt="{{ it['name'] }}" loading="lazy">{% else %}<div class="fk-img-ph">👕</div>{% endif %}
+    {% if it['image_filename'] %}<img src="{{ it['image_filename'] }}" alt="{{ it['name'] }}" loading="lazy">{% else %}<div class="fk-img-ph">👕</div>{% endif %}
     <div class="fk-tl">
       {% if not it['in_stock'] %}<span class="fk-tag fk-out">OUT</span>{% endif %}
       {% if it['is_trending'] %}<span class="fk-tag fk-hot">HOT</span>{% elif it['is_new'] %}<span class="fk-tag fk-new">NEW</span>{% endif %}
@@ -567,7 +566,7 @@ INFINITE_JS = """
     const a = document.createElement("a"); a.className = "fk-card"; a.href = it.item_url;
     const ib = document.createElement("div"); ib.className = "fk-img-box";
     if (it.image_filename) {
-      const img = document.createElement("img"); img.src = "/uploads/" + it.image_filename; img.alt = it.name; img.loading = "lazy"; ib.appendChild(img);
+      const img = document.createElement("img"); img.src =  it.image_filename; img.alt = it.name; img.loading = "lazy"; ib.appendChild(img);
     } else {
       const ph = document.createElement("div"); ph.className = "fk-img-ph"; ph.textContent = "👕"; ib.appendChild(ph);
     }
@@ -845,10 +844,10 @@ ITEM_VIEW_HTML = SHOP_CSS + ITEM_CARD_MACRO + """
 
 <div class="card">
   {% if gallery %}
-    <img id="mainGalImg" src="/uploads/{{ gallery[0] }}" alt="{{ item['name'] }}" style="width:100%; max-height:360px; object-fit:cover; border-radius:10px; background:#f1f5f9;">
+    <img id="mainGalImg" src="{{ gallery[0] }}" alt="{{ item['name'] }}" style="width:100%; max-height:360px; object-fit:cover; border-radius:10px; background:#f1f5f9;">
     {% if gallery|length > 1 %}
       <div style="display:flex; gap:6px; overflow-x:auto; margin-top:8px;">
-        {% for fn in gallery %}<img src="/uploads/{{ fn }}" alt="thumb" onclick="document.getElementById('mainGalImg').src=this.src;" style="width:62px; height:62px; object-fit:cover; border-radius:7px; border:2px solid #cbd5e1; cursor:pointer; flex-shrink:0;">{% endfor %}
+        {% for fn in gallery %}<img src="{{ fn }}" alt="thumb" onclick="document.getElementById('mainGalImg').src=this.src;" style="width:62px; height:62px; object-fit:cover; border-radius:7px; border:2px solid #cbd5e1; cursor:pointer; flex-shrink:0;">{% endfor %}
       </div>
     {% endif %}
   {% else %}
@@ -1167,6 +1166,3 @@ def reset_my_recs():
 @bp.route("/uploads/<path:filename>")
 def uploaded_file(filename):
     return send_from_directory(config.UPLOAD_FOLDER, filename)
-
-
-
